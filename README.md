@@ -11,7 +11,7 @@ python project.py --count 3
 python project.py --file my_questions.csv
 python project.py --file my_questions.csv --count 10
 ```
-- ` `: asks 5 questions by default
+- `python project.py`: asks 5 questions by default
 
 - `--count 3`: asks 3 questions
 
@@ -19,7 +19,7 @@ python project.py --file my_questions.csv --count 10
 
 - `--file my_questions.csv --count 10`: asks 10 questions from my_questions.csv
 
-The --count and --file options can be combined and -h shows the help message.
+The `--count` and `--file` options can be combined and `-h` shows the help message.
 
 ## Question file format
 
