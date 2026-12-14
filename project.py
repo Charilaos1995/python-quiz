@@ -1,0 +1,147 @@
+import csv
+import random
+import sys
+import argparse
+
+
+class Question:
+    """
+    Represents one multiple-choice question.
+
+    Stores the question text, 4 options, and the letter of the correct answer.
+    Raises ValueError if the text is empty, there are not exactly 4 options,
+    or the answer is other than A-D. The answer is stored in uppercase.
+    """
+
+    def __init__(self, text: str, options: list[str], answer: str) -> None:
+        if text.strip() == "":
+            raise ValueError("Question field can not be empty")
+        if len(options) != 4:
+            raise ValueError("There should be 4 possible answers")
+        if answer.strip().upper() not in ["A", "B", "C", "D"]:
+            raise ValueError("Answer must be A, B, C or D")
+        self.text = text
+        self.options = options
+        self.answer = answer.strip().upper()
+
+    def __str__(self) -> str:
+        """Returns the question and its options as lettered lines."""
+        lines = [self.text]
+        for letter, option in zip("ABCD", self.options):
+            lines.append(f"{letter}. {option}")
+        return "\n".join(lines)
+
+    @property
+    def correct_option(self) -> str:
+        """Returns the correct option's letter and text, e.g. "C. None"."""
+        index = "ABCD".index(self.answer)
+        return f"{self.answer}. {self.options[index]}"
+
+
+def load_questions(path: str) -> list[Question]:
+    """
+    Reads questions from a CSV file and return a list of Question objects.
+    Exits if the file is missing, or on a bad row.
+    """
+    questions = []
+    try:
+        with open(path, encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            for line, row in enumerate(reader, start=2):
+                try:
+                    q = Question(
+                        row["question"],
+                        [row["a"], row["b"], row["c"], row["d"]],
+                        row["answer"],
+                    )
+                except ValueError as e:
+                    sys.exit(f"{path}, line {line}: {e}")
+                except KeyError as e:
+                    sys.exit(
+                        f"{path}: missing column {e}. "
+                        "The header must be: question,a,b,c,d,answer"
+                    )
+                questions.append(q)
+    except FileNotFoundError:
+        sys.exit(f"File {path} not found")
+    return questions
+
+
+def pick_questions(questions: list[Question], n: int) -> list[Question]:
+    """
+    Returns up to n unique random questions.
+    Raises ValueError if n is not at least 1.
+    """
+    if n < 1:
+        raise ValueError("Number of questions must be at least 1")
+    n = min(n, len(questions))
+    return random.sample(questions, n)
+
+
+def check_answer(question: Question, choice: str) -> bool:
+    """
+    Returns True if the choice matches the correct answer.
+    Case and spaces are ignored.
+    """
+    return choice.strip().upper() == question.answer
+
+
+def score_summary(correct: int, total: int) -> str:
+    """
+    Returns a summary like 'You got 4 out of 5 (80%)',
+    or 'No questions answered' if total is 0.
+    """
+    if total == 0:
+        return "No questions answered"
+    percent = round(correct / total * 100)
+    return f"You got {correct} out of {total} ({percent}%)"
+
+
+def main() -> None:
+    """Runs the quiz using the specified command-line options."""
+    parser = argparse.ArgumentParser(description="Quiz yourself on Python")
+    parser.add_argument(
+        "--count", default=5, help="number of questions to answer", type=int
+    )
+    parser.add_argument(
+        "--file", default="questions.csv", help="file to use in the quiz"
+    )
+    args = parser.parse_args()
+    count = args.count
+    file = args.file
+
+    questions = load_questions(file)
+    try:
+        picked = pick_questions(questions, count)
+    except ValueError as e:
+        sys.exit(str(e))
+
+    correct = 0
+    answered = 0
+
+    try:
+        for q in picked:
+            print(q)
+
+            while True:
+                choice = input("Choose an answer (A, B, C or D): ").strip().upper()
+                if choice not in ["A", "B", "C", "D"]:
+                    print("Please choose a valid answer: A or B or C or D ")
+                else:
+                    break
+
+            answered += 1
+
+            if check_answer(q, choice):
+                correct += 1
+                print("Correct!\n")
+            else:
+                print(f"The correct answer is: {q.correct_option}\n")
+    except (EOFError, KeyboardInterrupt):
+        sys.exit(f"\nQuiz canceled. {score_summary(correct, answered)}")
+
+    print(score_summary(correct, len(picked)))
+
+
+if __name__ == "__main__":
+    main()

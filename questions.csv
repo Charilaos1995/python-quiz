@@ -1,0 +1,16 @@
+question,a,b,c,d,answer
+In a regex what does [^>]* match?,Any number of characters that are not >,The start of a string followed by >,Exactly one > character,Any characters including >,a
+What does list.append(x) return?,The updated list,A new list,None,The appended item,c
+A class has a @property named balance with no setter. What happens on acc.balance = 5?,It silently does nothing,It sets balance to 5,It creates a new attribute,It raises AttributeError,d
+"What does date.fromisoformat(""2000-01-01"") return?",A string,A date object,A tuple of integers,A timedelta,b
+Inside the balance setter why write to self._balance instead of self.balance?,Underscore names are faster,self.balance is read-only,self.balance would call the setter again forever,Python forbids names without an underscore there,c
+"What does re.search(r""\bum\b"", ""yummy"") return?",A match object for um,TRUE,An empty string,None,d
+"What does print(*[1, 2, 3]) display?",1 2 3,123,"[1, 2, 3]",A TypeError,a
+A function has no return statement. What does calling it give you?,0,None,An empty string,An error,b
+What do you get when you call a function that contains yield?,The first yielded value,A list of all the values,A generator object that has not started running yet,None,c
+"In sorted(students, key=lambda s: s[""name""]) what is the lambda for?",It filters the list,It tells sorted which part of each item to compare,It reverses the order,It converts names to strings,b
+"In a subclass __init__ what does super().__init__(name, salary) do?",Creates a brand new parent object,Deletes the parent class,Copies the parent methods into the child,Runs the parent class __init__ for this object,d
+What does mypy do?,Checks type hints without running the code,Makes your program run faster,Enforces type hints while the program runs,Installs missing packages,a
+Inside a with pytest.raises(ValueError) block the code does NOT raise. What happens to the test?,The test passes,The test is skipped,A ValueError is raised anyway,The test fails,d
+In a @classmethod what does the first parameter (usually cls) refer to?,The class itself,The instance,The parent class,The module,a
+"What is if __name__ == ""__main__"": main() for?",It makes the file run faster,Python requires it in every file,It runs main() only when the file is run directly and not when it is imported,It checks the name of the file,c

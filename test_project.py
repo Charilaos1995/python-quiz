@@ -1,0 +1,75 @@
+import pytest
+from project import (
+    Question,
+    check_answer,
+    score_summary,
+    pick_questions,
+    load_questions,
+)
+
+questions = [
+    Question("Q1", ["a1", "b1", "c1", "d1"], "A"),
+    Question("Q2", ["a2", "b2", "c2", "d2"], "B"),
+    Question("Q3", ["a3", "b3", "c3", "d3"], "C"),
+]
+
+
+def test_check_answer():
+    q = Question(
+        "What does list.append(x) return?",
+        ["The updated list", "A new list", "None", "The appended item"],
+        "c",
+    )
+
+    assert check_answer(q, "C")
+    assert check_answer(q, "c")
+    assert check_answer(q, " c ")
+    assert not check_answer(q, "a")
+
+
+def test_score_summary():
+    assert score_summary(4, 5) == "You got 4 out of 5 (80%)"
+    assert score_summary(2, 3) == "You got 2 out of 3 (67%)"
+    assert score_summary(0, 5) == "You got 0 out of 5 (0%)"
+    assert score_summary(5, 5) == "You got 5 out of 5 (100%)"
+    assert score_summary(0, 0) == "No questions answered"
+
+
+def test_pick_questions():
+    picked = pick_questions(questions, 2)
+    assert len(set(picked)) == len(picked)
+    assert len(picked) == 2
+    picked2 = pick_questions(questions, 100)
+    assert len(picked2) == 3
+
+
+def test_pick_questions_invalid():
+    with pytest.raises(ValueError):
+        pick_questions(questions, 0)
+    with pytest.raises(ValueError):
+        pick_questions(questions, -1)
+
+
+def test_question():
+    with pytest.raises(ValueError):
+        Question("Q", ["a", "b", "c", "d"], "e")
+    with pytest.raises(ValueError):
+        Question("", ["a", "b", "c", "d"], "A")
+    with pytest.raises(ValueError):
+        Question("Q", ["a", "b", "c"], "A")
+
+    q = Question(
+        "What does list.append(x) return?",
+        ["The updated list", "A new list", "None", "The appended item"],
+        "c",
+    )
+    assert q.answer == "C"
+
+    assert questions[2].correct_option == "C. c3"
+
+
+def test_load_questions():
+    with pytest.raises(SystemExit):
+        load_questions("nope.csv")
+
+    assert len(load_questions("questions.csv")) == 15
