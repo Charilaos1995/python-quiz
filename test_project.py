@@ -5,6 +5,7 @@ from project import (
     score_summary,
     pick_questions,
     load_questions,
+    save_question,
 )
 
 questions = [
@@ -73,3 +74,30 @@ def test_load_questions():
         load_questions("nope.csv")
 
     assert len(load_questions("questions.csv")) == 15
+
+
+def test_save_question(tmp_path):
+    path = tmp_path / "q.csv"
+    path.write_text(
+        "question,a,b,c,d,answer\nWhat does list.append(x) return?,The updated list,A new list,None,The appended item,c"
+    )
+
+    q = Question("Another question?", ["w", "x", "y", "z"], "b")
+    save_question(str(path), q)
+    questions = load_questions(str(path))
+    assert len(questions) == 2
+    assert questions[1].text == "Another question?"
+    assert "\n\n" not in path.read_text()
+
+def test_save_question_with_newline(tmp_path):
+    path = tmp_path / "q.csv"
+    path.write_text(
+        "question,a,b,c,d,answer\nWhat does list.append(x) return?,The updated list,A new list,None,The appended item,c\n"
+    )
+
+    q = Question("Another question?", ["w", "x", "y", "z"], "b")
+    save_question(str(path), q)
+    questions = load_questions(str(path))
+    assert len(questions) == 2
+    assert questions[1].text == "Another question?"
+    assert "\n\n" not in path.read_text()

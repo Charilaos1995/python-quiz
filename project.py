@@ -3,6 +3,8 @@ import random
 import sys
 import argparse
 
+FIELDNAMES = ["question", "a", "b", "c", "d", "answer"]
+
 
 class Question:
     """
@@ -40,7 +42,7 @@ class Question:
 
 def load_questions(path: str) -> list[Question]:
     """
-    Reads questions from a CSV file and return a list of Question objects.
+    Reads questions from a CSV file and returns a list of Question objects.
     Exits if the file is missing, or on a bad row.
     """
     questions = []
@@ -59,12 +61,33 @@ def load_questions(path: str) -> list[Question]:
                 except KeyError as e:
                     sys.exit(
                         f"{path}: missing column {e}. "
-                        "The header must be: question,a,b,c,d,answer"
+                        f"The header must be: {','.join(FIELDNAMES)}"
                     )
                 questions.append(q)
     except FileNotFoundError:
         sys.exit(f"File {path} not found")
     return questions
+
+
+def save_question(path: str, question: Question) -> None:
+    """Saves a question to the specified CSV file"""
+    with open(path, encoding="utf-8") as file:
+        text = file.read()
+
+    with open(path, "a", newline="", encoding="utf-8") as file:
+        if not text.endswith("\n"):
+            file.write("\n")
+        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+        writer.writerow(
+            {
+                "question": question.text,
+                "a": question.options[0],
+                "b": question.options[1],
+                "c": question.options[2],
+                "d": question.options[3],
+                "answer": question.answer,
+            }
+        )
 
 
 def pick_questions(questions: list[Question], n: int) -> list[Question]:
