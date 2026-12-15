@@ -12,7 +12,8 @@ class Question:
 
     Stores the question text, 4 options, and the letter of the correct answer.
     Raises ValueError if the text is empty, there are not exactly 4 options,
-    or the answer is other than A-D. The answer is stored in uppercase.
+    there is an empty option, or the answer is other than A-D. 
+    The answer is stored in uppercase.
     """
 
     def __init__(self, text: str, options: list[str], answer: str) -> None:
@@ -20,6 +21,9 @@ class Question:
             raise ValueError("Question field can not be empty")
         if len(options) != 4:
             raise ValueError("There should be 4 possible answers")
+        for option in options:
+            if option.strip() == "":
+                raise ValueError("Options can not be empty")
         if answer.strip().upper() not in ["A", "B", "C", "D"]:
             raise ValueError("Answer must be A, B, C or D")
         self.text = text
@@ -90,6 +94,24 @@ def save_question(path: str, question: Question) -> None:
         )
 
 
+def add_question(path: str) -> None:
+    """Adds a question to the specified CSV file"""
+    while True:
+        text = input("Type the question's text: ")
+        options = []
+        for letter in "ABCD":
+            options.append(input(f"Option {letter}: "))
+        answer = input("Type the correct answer (A-D): ")
+        try:
+            q = Question(text, options, answer)
+        except ValueError as e:
+            print(e)
+            continue
+        save_question(path, q)
+        print("Question added")
+        break
+
+
 def pick_questions(questions: list[Question], n: int) -> list[Question]:
     """
     Returns up to n unique random questions.
@@ -129,9 +151,19 @@ def main() -> None:
     parser.add_argument(
         "--file", default="questions.csv", help="file to use in the quiz"
     )
+    parser.add_argument(
+        "--add", action="store_true", help="add a new question to the CSV file"
+    )
     args = parser.parse_args()
     count = args.count
     file = args.file
+    if args.add:
+        load_questions(file) # exits with a message if the file is missing or invalid
+        try:
+            add_question(file)
+        except (EOFError, KeyboardInterrupt):
+            sys.exit("\nCanceled. No questions added")
+        return
 
     questions = load_questions(file)
     try:

@@ -58,6 +58,10 @@ def test_question():
         Question("", ["a", "b", "c", "d"], "A")
     with pytest.raises(ValueError):
         Question("Q", ["a", "b", "c"], "A")
+    with pytest.raises(ValueError):
+        Question("Some text", ["a", "", "c", "d"], "A")
+    with pytest.raises(ValueError):
+        Question("Some text", ["a", " ", "c", "d"], "A")
 
     q = Question(
         "What does list.append(x) return?",
