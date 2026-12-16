@@ -6,6 +6,7 @@ from project import (
     pick_questions,
     load_questions,
     save_question,
+    save_results
 )
 
 questions = [
@@ -105,3 +106,26 @@ def test_save_question_with_newline(tmp_path):
     assert len(questions) == 2
     assert questions[1].text == "Another question?"
     assert "\n\n" not in path.read_text()
+
+
+def test_save_results_new_file(tmp_path):
+    path = tmp_path / "results.csv"
+    save_results(str(path), [("Q1", True), ("Q2", False)])
+    lines = path.read_text().splitlines()
+
+    assert len(lines) == 3
+    assert lines[0] == "timestamp,question,correct"
+    assert lines[1].endswith(",Q1,True")
+    assert lines[2].endswith(",Q2,False")
+
+
+def test_save_results_existing_file(tmp_path):
+    path = tmp_path / "results.csv"
+    path.write_text("timestamp,question,correct\n2026-01-01T00:00:00,Old,True\n")
+
+    save_results(str(path), [("New", False)])
+    lines = path.read_text().splitlines()
+
+    assert len(lines) == 3
+    assert lines.count("timestamp,question,correct") == 1
+    assert lines[-1].endswith(",New,False")

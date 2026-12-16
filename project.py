@@ -1,9 +1,12 @@
+from datetime import datetime
 import csv
 import random
 import sys
 import argparse
 
 FIELDNAMES = ["question", "a", "b", "c", "d", "answer"]
+RESULT_FIELDNAMES = ["timestamp", "question", "correct"]
+RESULTS_FILE = "results.csv"
 
 
 class Question:
@@ -12,7 +15,7 @@ class Question:
 
     Stores the question text, 4 options, and the letter of the correct answer.
     Raises ValueError if the text is empty, there are not exactly 4 options,
-    there is an empty option, or the answer is other than A-D. 
+    there is an empty option, or the answer is other than A-D.
     The answer is stored in uppercase.
     """
 
@@ -142,6 +145,19 @@ def score_summary(correct: int, total: int) -> str:
     return f"You got {correct} out of {total} ({percent}%)"
 
 
+def save_results(path: str, results: list[tuple[str, bool]]) -> None:
+    """Appends the results of one quiz run to the CSV file"""
+    timestamp = datetime.now().isoformat(timespec="seconds")
+    with open(path, "a", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, RESULT_FIELDNAMES)
+        if file.tell() == 0:
+            writer.writeheader()
+        rows = []
+        for text, correct in results:
+            rows.append({"timestamp": timestamp, "question": text, "correct": correct})
+        writer.writerows(rows)
+
+
 def main() -> None:
     """Runs the quiz using the specified command-line options."""
     parser = argparse.ArgumentParser(description="Quiz yourself on Python")
@@ -158,7 +174,7 @@ def main() -> None:
     count = args.count
     file = args.file
     if args.add:
-        load_questions(file) # exits with a message if the file is missing or invalid
+        load_questions(file)  # exits with a message if the file is missing or invalid
         try:
             add_question(file)
         except (EOFError, KeyboardInterrupt):
@@ -173,6 +189,7 @@ def main() -> None:
 
     correct = 0
     answered = 0
+    results = []
 
     try:
         for q in picked:
@@ -187,13 +204,21 @@ def main() -> None:
 
             answered += 1
 
-            if check_answer(q, choice):
+            is_correct = check_answer(q, choice)
+            results.append((q.text, is_correct))
+
+            if is_correct:
                 correct += 1
                 print("Correct!\n")
             else:
                 print(f"The correct answer is: {q.correct_option}\n")
     except (EOFError, KeyboardInterrupt):
+        if results:
+            save_results(RESULTS_FILE, results)
         sys.exit(f"\nQuiz canceled. {score_summary(correct, answered)}")
+
+    if results:
+        save_results(RESULTS_FILE, results)
 
     print(score_summary(correct, len(picked)))
 
