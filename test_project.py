@@ -6,7 +6,9 @@ from project import (
     pick_questions,
     load_questions,
     save_question,
-    save_results
+    save_results,
+    count_misses,
+    review_questions
 )
 
 questions = [
@@ -129,3 +131,23 @@ def test_save_results_existing_file(tmp_path):
     assert len(lines) == 3
     assert lines.count("timestamp,question,correct") == 1
     assert lines[-1].endswith(",New,False")
+
+
+def test_count_misses(tmp_path):
+    path = tmp_path / "results.csv"
+    path.write_text(
+        "timestamp,question,correct\n"
+        "2026-01-01T00:00:00,Q1,False\n"
+        "2026-01-01T00:00:00,Q2,True\n"
+        "2026-01-02T00:00:00,Q1,False\n"
+        "2026-01-02T00:00:00,Q3,False\n"
+    )
+    assert count_misses(str(path)) == {"Q1": 2, "Q3": 1}
+
+
+def test_review_questions():
+    misses = {"Q3": 2, "Q1": 1}
+    result = review_questions(questions, misses, 5)
+    assert [q.text for q in result] == ["Q3", "Q1"]
+    result = review_questions(questions, misses, 1)
+    assert [q.text for q in result] == ["Q3"]

@@ -158,6 +158,27 @@ def save_results(path: str, results: list[tuple[str, bool]]) -> None:
         writer.writerows(rows)
 
 
+def count_misses(path: str) -> dict[str, int]:
+    """Counts how many times a question was answered incorrectly"""
+    misses = {}
+    with open(path, encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            if row["correct"] == "False":
+                question = row["question"]
+                misses[question] = misses.get(question, 0) + 1
+    return misses
+
+
+def review_questions(
+    questions: list[Question], misses: dict[str, int], n: int
+) -> list[Question]:
+    """Returns a specified number of questions for review in descending order"""
+    missed = [q for q in questions if q.text in misses]
+    missed.sort(key=lambda q: misses[q.text], reverse=True)
+    return missed[:n]
+
+
 def main() -> None:
     """Runs the quiz using the specified command-line options."""
     parser = argparse.ArgumentParser(description="Quiz yourself on Python")
@@ -169,6 +190,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--add", action="store_true", help="add a new question to the CSV file"
+    )
+    parser.add_argument(
+        "--review", action="store_true", help="review missed questions from results.csv"
     )
     args = parser.parse_args()
     count = args.count
@@ -182,10 +206,19 @@ def main() -> None:
         return
 
     questions = load_questions(file)
-    try:
-        picked = pick_questions(questions, count)
-    except ValueError as e:
-        sys.exit(str(e))
+    if args.review:
+        try:
+            misses = count_misses(RESULTS_FILE)
+        except FileNotFoundError:
+            sys.exit("No results yet. Take a quiz first.")
+        picked = review_questions(questions, misses, count)
+        if not picked:
+            sys.exit("No wrong answers recorded yet.")
+    else:
+        try:
+            picked = pick_questions(questions, count)
+        except ValueError as e:
+            sys.exit(str(e))
 
     correct = 0
     answered = 0
