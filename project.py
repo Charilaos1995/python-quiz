@@ -58,6 +58,8 @@ def load_questions(path: str) -> list[Question]:
             reader = csv.DictReader(file)
             for line, row in enumerate(reader, start=2):
                 try:
+                    if None in row.values() or None in row:
+                        raise ValueError("Row has missing fields")
                     q = Question(
                         row["question"],
                         [row["a"], row["b"], row["c"], row["d"]],

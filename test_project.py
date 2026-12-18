@@ -83,6 +83,20 @@ def test_load_questions():
     assert len(load_questions("questions.csv")) == 15
 
 
+def test_load_questions_missing_field(tmp_path):
+    path = tmp_path / "bad.csv"
+    path.write_text("question,a,b,c,d,answer\nQ,a,b,c\n")
+    with pytest.raises(SystemExit):
+        load_questions(str(path))
+
+
+def test_load_questions_extra_fields(tmp_path):
+    path = tmp_path / "bad.csv"
+    path.write_text("question,a,b,c,d,answer\nQ,a,b,c,d,A,extra\n")
+    with pytest.raises(SystemExit):
+        load_questions(str(path))
+
+
 def test_save_question(tmp_path):
     path = tmp_path / "q.csv"
     path.write_text(
